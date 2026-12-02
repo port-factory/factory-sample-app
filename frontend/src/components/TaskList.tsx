@@ -9,7 +9,13 @@ interface Props {
 }
 
 export function TaskList({ tasks, onToggle, onDelete, emptyMessage = 'No tasks' }: Props) {
-  if (tasks.length === 0) return <p className="empty">{emptyMessage}</p>;
+  if (tasks.length === 0) {
+    return (
+      <p className="empty" tabIndex={0}>
+        {emptyMessage}
+      </p>
+    );
+  }
 
   return (
     <ul className="task-list">
