@@ -34,6 +34,31 @@ h1 {
   font-size: 28px;
 }
 
+.progress {
+  margin: -8px 0 24px;
+}
+
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.progress-label {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 form {
   display: flex;
   gap: 8px;
@@ -80,7 +105,7 @@ button[type='submit']:disabled {
   text-transform: capitalize;
 }
 
-[aria-label='filter'] button[aria-pressed='false'] {
+[aria-label='filter'] button[aria-pressed='true'] {
   background: var(--text);
   border-color: var(--text);
   color: white;
@@ -105,12 +130,13 @@ button[type='submit']:disabled {
   flex: 1;
   align-items: center;
   gap: 10px;
-  white-space: nowrap;
-  min-width: max-content;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .task-list li.done .title {
   color: var(--muted);
+  text-decoration: line-through;
 }
 
 .badge {

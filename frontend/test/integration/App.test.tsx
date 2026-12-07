@@ -69,10 +69,26 @@ describe('App', () => {
     expect(filters.getByRole('button', { name: 'Open (1)' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Set up CI' }));
-    expect(await screen.findByText('No tasks')).toBeInTheDocument();
-    expect(filters.getByRole('button', { name: 'All (1)' })).toBeInTheDocument();
-    expect(filters.getByRole('button', { name: 'Open (1)' })).toBeInTheDocument();
-    expect(filters.getByRole('button', { name: 'Done (0)' })).toBeInTheDocument();
+    expect(await screen.findByText('No tasks match the "done" filter')).toBeInTheDocument();
+    expect(screen.queryByText('No tasks')).not.toBeInTheDocument();
+
+    await userEvent.click(filters.getByRole('button', { name: 'all' }));
+    expect(screen.getByText('Write integration tests')).toBeInTheDocument();
+  });
+
+  it('updates the progress bar after toggling a task', async () => {
+    render(<App />);
+    await screen.findByText('No tasks');
+    expect(screen.getByText('0 of 0 done (0%)')).toBeInTheDocument();
+
+    await addTask('Write integration tests');
+    await addTask('Set up CI');
+    expect(screen.getByText('0 of 2 done (0%)')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Set up CI' }));
+    expect(await screen.findByText('1 of 2 done (50%)')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2');
   });
 
   it('surfaces API errors', async () => {

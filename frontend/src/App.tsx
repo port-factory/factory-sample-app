@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { filterTasks, type Filter } from './lib/filterTasks';
@@ -38,9 +39,12 @@ export function App() {
   const toggle = (task: Task) => run(() => api.setDone(task.id, !task.done));
   const remove = (task: Task) => run(() => api.deleteTask(task.id));
 
+  const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
+
   return (
     <main>
       <h1>Tasks</h1>
+      {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />
       {!data ? (
@@ -57,7 +61,14 @@ export function App() {
               </button>
             ))}
           </div>
-          <TaskList tasks={filterTasks(data.tasks, filter)} onToggle={toggle} onDelete={remove} />
+          <TaskList
+            tasks={visibleTasks}
+            onToggle={toggle}
+            onDelete={remove}
+            emptyMessage={
+              data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
+            }
+          />
         </>
       )}
     </main>
