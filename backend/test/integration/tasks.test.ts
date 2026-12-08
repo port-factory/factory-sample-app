@@ -59,6 +59,14 @@ describe('tasks API against Postgres', () => {
     await request(app).patch('/api/tasks/999').send({ done: true }).expect(404);
   });
 
+  it('renames a task and keeps done', async () => {
+    await request(app).post('/api/tasks').send({ title: 'old name' });
+    await request(app).patch('/api/tasks/1').send({ done: true });
+    const res = await request(app).patch('/api/tasks/1').send({ title: ' new name ' }).expect(200);
+    expect(res.body).toMatchObject({ title: 'new name', done: true });
+    await request(app).patch('/api/tasks/1').send({ title: '' }).expect(400);
+  });
+
   it('deletes a task', async () => {
     await request(app).post('/api/tasks').send({ title: 'delete me' });
     await request(app).delete('/api/tasks/1').expect(204);

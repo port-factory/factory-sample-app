@@ -125,13 +125,24 @@ button[type='submit']:disabled {
   border-bottom: 1px solid var(--border);
 }
 
-.task-list label {
+.task-main {
   display: flex;
   flex: 1;
   align-items: center;
   gap: 10px;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.task-main .title {
+  cursor: text;
+}
+
+.task-main .title-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-color: var(--accent);
 }
 
 .task-list li.done .title {
