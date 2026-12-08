@@ -72,7 +72,7 @@ describe('App', () => {
     expect(await screen.findByText('No tasks match the "done" filter')).toBeInTheDocument();
     expect(screen.queryByText('No tasks')).not.toBeInTheDocument();
 
-    await userEvent.click(filters.getByRole('button', { name: 'all' }));
+    await userEvent.click(filters.getByRole('button', { name: 'All (1)' }));
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
   });
 
@@ -89,6 +89,29 @@ describe('App', () => {
     expect(await screen.findByText('1 of 2 done (50%)')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2');
+  });
+
+  it('shows a mock status message when importing from Google Tasks, without any request', async () => {
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('Keep me');
+
+    const requests: string[] = [];
+    backend.server.events.on('request:start', ({ request }) => requests.push(request.url));
+
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('heading', { name: 'Tasks' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Import from Google Tasks' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Google Tasks import is not available yet (mock).',
+    );
+    expect(screen.getByLabelText('summary')).toHaveTextContent('1 open / 0 done');
+    expect(screen.getByText('Keep me')).toBeInTheDocument();
+    expect(requests).toEqual([]);
+    backend.server.events.removeAllListeners();
   });
 
   it('surfaces API errors', async () => {

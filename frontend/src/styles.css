@@ -29,9 +29,28 @@ main {
   box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
 }
 
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
 h1 {
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 28px;
+}
+
+.import-button {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.import-status {
+  margin: -8px 0 24px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .progress {
