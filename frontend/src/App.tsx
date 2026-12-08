@@ -20,6 +20,7 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [importMessage, setImportMessage] = useState<string>();
 
   const run = useCallback(async (action: () => Promise<unknown>) => {
     try {
@@ -43,7 +44,21 @@ export function App() {
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <header className="app-header">
+        <h1>Tasks</h1>
+        <button
+          type="button"
+          className="import-button"
+          onClick={() => setImportMessage('Google Tasks import is not available yet (mock).')}
+        >
+          Import from Google Tasks
+        </button>
+      </header>
+      {importMessage && (
+        <p role="status" className="import-status">
+          {importMessage}
+        </p>
+      )}
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />
