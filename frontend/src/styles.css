@@ -177,3 +177,11 @@ button[type='submit']:disabled {
 .empty {
   color: var(--muted);
 }
+
+.task-counter {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}

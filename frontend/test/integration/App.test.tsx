@@ -76,6 +76,35 @@ describe('App', () => {
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
   });
 
+  it('shows how many tasks are left as tasks change', async () => {
+    render(<App />);
+    await screen.findByText('No tasks');
+    const footer = screen.getByRole('contentinfo', { name: 'tasks left' });
+    expect(footer).toHaveTextContent('0 tasks left');
+
+    await addTask('Write integration tests');
+    expect(footer).toHaveTextContent('1 task left');
+    await addTask('Set up CI');
+    expect(footer).toHaveTextContent('2 tasks left');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Set up CI' }));
+    await screen.findByText('1 open / 1 done');
+    expect(footer).toHaveTextContent('1 task left');
+
+    // the count covers every task, whatever the filter
+    await userEvent.click(screen.getByRole('button', { name: 'Done (1)' }));
+    expect(footer).toHaveTextContent('1 task left');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Set up CI' }));
+    await screen.findByText('2 open / 0 done');
+    expect(footer).toHaveTextContent('2 tasks left');
+
+    await userEvent.click(screen.getByRole('button', { name: 'All (2)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Set up CI' }));
+    await screen.findByText('1 open / 0 done');
+    expect(footer).toHaveTextContent('1 task left');
+  });
+
   it('updates the progress bar after toggling a task', async () => {
     render(<App />);
     await screen.findByText('No tasks');
