@@ -5,6 +5,10 @@
   --muted: #6b7280;
   --border: #e5e7eb;
   --accent: #4f46e5;
+  --on-accent: #ffffff;
+  --pressed-bg: #111827;
+  --pressed-text: #ffffff;
+  color-scheme: light;
   font-family:
     'Inter',
     system-ui,
@@ -12,6 +16,19 @@
     sans-serif;
   color: var(--text);
   background: var(--bg);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #a3b0c2;
+  --border: #334155;
+  --accent: #6366f1;
+  --on-accent: #ffffff;
+  --pressed-bg: #f1f5f9;
+  --pressed-text: #0f172a;
+  color-scheme: dark;
 }
 
 body {
@@ -27,6 +44,44 @@ main {
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings {
+  position: relative;
+}
+
+.settings-button {
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.settings-panel {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  min-width: 160px;
+  margin-top: 8px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
 }
 
 h1 {
@@ -77,12 +132,21 @@ button {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--card);
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
 }
 
 button[type='submit'] {
   background: var(--accent);
   border-color: var(--accent);
-  color: white;
+  color: var(--on-accent);
   cursor: pointer;
 }
 
@@ -106,9 +170,9 @@ button[type='submit']:disabled {
 }
 
 [aria-label='filter'] button[aria-pressed='true'] {
-  background: var(--text);
-  border-color: var(--text);
-  color: white;
+  background: var(--pressed-bg);
+  border-color: var(--pressed-bg);
+  color: var(--pressed-text);
 }
 
 .task-list {
