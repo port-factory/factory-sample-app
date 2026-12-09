@@ -37,6 +37,7 @@ export function App() {
 
   const create = (title: string, priority: Priority) => run(() => api.createTask(title, priority));
   const toggle = (task: Task) => run(() => api.setDone(task.id, !task.done));
+  const rename = (task: Task, title: string) => run(() => api.renameTask(task.id, title));
   const remove = (task: Task) => run(() => api.deleteTask(task.id));
 
   const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
@@ -64,6 +65,7 @@ export function App() {
           <TaskList
             tasks={visibleTasks}
             onToggle={toggle}
+            onRename={rename}
             onDelete={remove}
             emptyMessage={
               data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined

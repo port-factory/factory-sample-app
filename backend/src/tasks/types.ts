@@ -13,10 +13,15 @@ export interface NewTask {
   priority: Priority;
 }
 
+export interface TaskPatch {
+  title?: string;
+  done?: boolean;
+}
+
 export interface TaskRepository {
   list(): Promise<Task[]>;
   get(id: number): Promise<Task | undefined>;
   create(input: NewTask): Promise<Task>;
-  setDone(id: number, done: boolean): Promise<Task | undefined>;
+  update(id: number, patch: TaskPatch): Promise<Task | undefined>;
   remove(id: number): Promise<boolean>;
 }
