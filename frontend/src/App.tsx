@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
+import { TaskCounter } from './components/TaskCounter';
 import { TaskList } from './components/TaskList';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
@@ -71,6 +72,7 @@ export function App() {
               data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
             }
           />
+          <TaskCounter open={data.summary.open} />
         </>
       )}
     </main>
