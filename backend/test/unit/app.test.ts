@@ -22,39 +22,6 @@ describe('task routes (in-memory)', () => {
     expect(res.status).toBe(400);
   });
 
-  it('returns 400 for a PATCH with neither title nor done', async () => {
-    const res = await request(app).patch('/api/tasks/1').send({});
-    expect(res.status).toBe(400);
-  });
-
-  it('updates the title with a trimmed value and keeps done', async () => {
-    await request(app).post('/api/tasks').send({ title: 'Old' });
-    await request(app).patch('/api/tasks/1').send({ done: true }).expect(200);
-    const res = await request(app).patch('/api/tasks/1').send({ title: '  New  ' });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ id: 1, title: 'New', done: true });
-  });
-
-  it('still accepts done alone without touching the title', async () => {
-    await request(app).post('/api/tasks').send({ title: 'Keep me' });
-    const res = await request(app).patch('/api/tasks/1').send({ done: true });
-    expect(res.body).toMatchObject({ title: 'Keep me', done: true });
-  });
-
-  it.each([{ title: '   ' }, { title: 'x'.repeat(201) }, { title: 5 }])(
-    'rejects an invalid title %j with a message',
-    async (body) => {
-      await request(app).post('/api/tasks').send({ title: 'Old' });
-      const res = await request(app).patch('/api/tasks/1').send(body);
-      expect(res.status).toBe(400);
-      expect(res.body.errors.length).toBeGreaterThan(0);
-    },
-  );
-
-  it('returns 404 when renaming an unknown task', async () => {
-    await request(app).patch('/api/tasks/99').send({ title: 'x' }).expect(404);
-  });
-
   it('returns 404 when deleting an unknown task', async () => {
     const res = await request(app).delete('/api/tasks/99');
     expect(res.status).toBe(404);

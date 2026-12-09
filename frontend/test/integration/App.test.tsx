@@ -72,7 +72,7 @@ describe('App', () => {
     expect(await screen.findByText('No tasks match the "done" filter')).toBeInTheDocument();
     expect(screen.queryByText('No tasks')).not.toBeInTheDocument();
 
-    await userEvent.click(filters.getByRole('button', { name: 'All (1)' }));
+    await userEvent.click(filters.getByRole('button', { name: 'all' }));
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
   });
 
@@ -89,41 +89,6 @@ describe('App', () => {
     expect(await screen.findByText('1 of 2 done (50%)')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2');
-  });
-
-  it('renames a task inline with a double-click', async () => {
-    render(<App />);
-    await screen.findByText('No tasks');
-    await addTask('Write docs');
-
-    await userEvent.dblClick(screen.getByText('Write docs'));
-    const input = screen.getByRole('textbox', { name: 'Edit title of Write docs' });
-    await userEvent.clear(input);
-    await userEvent.type(input, ' Write better docs {Enter}');
-
-    expect(await screen.findByText('Write better docs')).toBeInTheDocument();
-    expect(screen.queryByText('Write docs')).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Write better docs' })).not.toBeChecked();
-  });
-
-  it('shows the API error when a rename fails', async () => {
-    render(<App />);
-    await screen.findByText('No tasks');
-    await addTask('Write docs');
-    backend.server.use(
-      http.patch('*/api/tasks/:id', () =>
-        HttpResponse.json({ errors: ['title must be at most 200 characters'] }, { status: 400 }),
-      ),
-    );
-
-    await userEvent.dblClick(screen.getByText('Write docs'));
-    await userEvent.type(
-      screen.getByRole('textbox', { name: 'Edit title of Write docs' }),
-      ' more{Enter}',
-    );
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('at most 200 characters');
-    expect(screen.getByText('Write docs')).toBeInTheDocument();
   });
 
   it('surfaces API errors', async () => {

@@ -26,11 +26,10 @@ export function createFakeBackend() {
       return HttpResponse.json(task, { status: 201 });
     }),
     http.patch('*/api/tasks/:id', async ({ params, request }) => {
-      const { done, title } = (await request.json()) as { done?: boolean; title?: string };
+      const { done } = (await request.json()) as { done: boolean };
       const task = tasks.find((t) => t.id === Number(params.id));
       if (!task) return HttpResponse.json({ errors: ['task not found'] }, { status: 404 });
-      if (done !== undefined) task.done = done;
-      if (title !== undefined) task.title = title;
+      task.done = done;
       return HttpResponse.json(task);
     }),
     http.delete('*/api/tasks/:id', ({ params }) => {

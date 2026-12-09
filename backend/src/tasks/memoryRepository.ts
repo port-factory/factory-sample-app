@@ -1,4 +1,4 @@
-import type { NewTask, Task, TaskPatch, TaskRepository } from './types.js';
+import type { NewTask, Task, TaskRepository } from './types.js';
 
 export class InMemoryTaskRepository implements TaskRepository {
   private tasks = new Map<number, Task>();
@@ -23,10 +23,10 @@ export class InMemoryTaskRepository implements TaskRepository {
     return task;
   }
 
-  async update(id: number, patch: TaskPatch) {
+  async setDone(id: number, done: boolean) {
     const task = this.tasks.get(id);
     if (!task) return undefined;
-    const updated = { ...task, ...patch };
+    const updated = { ...task, done };
     this.tasks.set(id, updated);
     return updated;
   }

@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MAX_TITLE_LENGTH,
-  parseId,
-  validateNewTask,
-  validateTaskPatch,
-} from '../../src/tasks/validation.js';
+import { MAX_TITLE_LENGTH, parseId, validateNewTask } from '../../src/tasks/validation.js';
 
 describe('validateNewTask', () => {
   it('accepts a valid task and trims the title', () => {
@@ -48,30 +43,5 @@ describe('parseId', () => {
     ['abc', undefined],
   ])('parseId(%s) -> %s', (raw, expected) => {
     expect(parseId(raw)).toBe(expected);
-  });
-});
-
-describe('validateTaskPatch', () => {
-  it('accepts a title, a done flag, or both', () => {
-    expect(validateTaskPatch({ title: ' A ' })).toEqual({ ok: true, value: { title: 'A' } });
-    expect(validateTaskPatch({ done: false })).toEqual({ ok: true, value: { done: false } });
-    expect(validateTaskPatch({ title: 'A', done: true })).toEqual({
-      ok: true,
-      value: { title: 'A', done: true },
-    });
-  });
-
-  it('rejects an empty patch and non-objects', () => {
-    expect(validateTaskPatch({}).ok).toBe(false);
-    expect(validateTaskPatch(null).ok).toBe(false);
-  });
-
-  it('reuses the title length rules and checks done', () => {
-    expect(validateTaskPatch({ title: ' ' })).toEqual({ ok: false, errors: ['title is required'] });
-    expect(validateTaskPatch({ title: 'x'.repeat(MAX_TITLE_LENGTH + 1) }).ok).toBe(false);
-    expect(validateTaskPatch({ done: 'yes' })).toEqual({
-      ok: false,
-      errors: ['done must be a boolean'],
-    });
   });
 });
