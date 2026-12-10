@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { ProgressBar } from './components/ProgressBar';
+import { Settings } from './components/Settings';
 import { TaskForm } from './components/TaskForm';
 import { TaskCounter } from './components/TaskCounter';
 import { TaskList } from './components/TaskList';
@@ -45,7 +46,10 @@ export function App() {
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <header className="app-header">
+        <h1>Tasks</h1>
+        <Settings />
+      </header>
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />

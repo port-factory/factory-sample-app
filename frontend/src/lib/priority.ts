@@ -8,6 +8,6 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 
 export const PRIORITY_COLORS: Record<Priority, string> = {
   low: '#6b7280',
-  medium: '#d97706',
+  medium: '#b45309',
   high: '#7c3aed',
 };
