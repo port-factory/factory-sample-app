@@ -125,6 +125,44 @@ button[type='submit']:disabled {
   border-bottom: 1px solid var(--border);
 }
 
+.task-list-scroll {
+  height: min(440px, 60vh);
+  overflow-y: auto;
+  overflow-anchor: none;
+}
+
+.task-list.virtual {
+  position: relative;
+}
+
+.task-list.virtual li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-list li.highlight {
+  animation: task-highlight 2s ease-out;
+}
+
+@keyframes task-highlight {
+  from {
+    background: #e0e7ff;
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
 .task-main {
   display: flex;
   flex: 1;

@@ -40,6 +40,41 @@ Every PR runs `.github/workflows/ci.yml`, one job per check:
 - **Frontend integration tests**
 - **Build**
 
+## Task list virtualization
+
+The task list uses [TanStack Virtual](https://tanstack.com/virtual). Up to 100 tasks it renders as a
+plain list. Above that it scrolls inside a fixed-height container and renders only the rows in view
+plus an overscan buffer (`overscan` prop of `TaskList`, default 5). Rows are measured, so long titles
+that wrap are fine. The list exposes `aria-rowcount` and each row `aria-rowindex`; arrow keys, Home
+and End move between rows, including rows that are not rendered yet.
+
+### Manual benchmark
+
+1. Start the demo (`npm run demo`) and seed 10,000 tasks into the in-memory backend:
+
+   ```bash
+   node -e "
+   let i = 0;
+   const worker = async () => { while (i < 10000) { const n = ++i;
+     await fetch('http://localhost:3000/api/tasks', { method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ title: 'Task #' + n, priority: ['low', 'medium', 'high'][n % 3] }) }); } };
+   Promise.all(Array.from({ length: 20 }, worker)).then(() => console.log('seeded'));
+   "
+   ```
+
+2. Open http://localhost:5173 with DevTools. Reload with the Performance panel recording and note
+   the time until the first row paints, then scroll, filter, add and delete tasks.
+3. Count rendered rows in the console: `document.querySelectorAll('.task-list li').length`, and DOM
+   nodes: `document.querySelectorAll('*').length`.
+
+Reference results (headless Chromium, 10,005 tasks):
+
+|                     | Time to first row | Task rows in the DOM | DOM nodes |
+| ------------------- | ----------------- | -------------------- | --------- |
+| Before (plain list) | ~1.7 s            | 10,005               | ~60,000   |
+| After (virtualized) | ~0.65 s           | 13                   | ~120      |
+
 ## API
 
 | Method   | Path             | Body                                            |

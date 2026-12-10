@@ -17,18 +17,23 @@ const FILTERS: {
   { value: 'done', label: 'Done', count: (s) => s.done },
 ];
 
+const HIGHLIGHT_MS = 2000;
+
 export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [highlightId, setHighlightId] = useState<number>();
 
-  const run = useCallback(async (action: () => Promise<unknown>) => {
+  const run = useCallback(async <T,>(action: () => Promise<T>): Promise<T | undefined> => {
     try {
-      await action();
+      const result = await action();
       setData(await api.listTasks());
       setError(undefined);
+      return result;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      return undefined;
     }
   }, []);
 
@@ -36,10 +41,26 @@ export function App() {
     void run(async () => {});
   }, [run]);
 
-  const create = (title: string, priority: Priority) => run(() => api.createTask(title, priority));
-  const toggle = (task: Task) => run(() => api.setDone(task.id, !task.done));
-  const rename = (task: Task, title: string) => run(() => api.renameTask(task.id, title));
-  const remove = (task: Task) => run(() => api.deleteTask(task.id));
+  // Stable callbacks keep the memoized task rows from re-rendering on every update.
+  const create = useCallback(
+    async (title: string, priority: Priority) => {
+      const created = await run(() => api.createTask(title, priority));
+      if (created) setHighlightId(created.id);
+    },
+    [run],
+  );
+  const toggle = useCallback((task: Task) => run(() => api.setDone(task.id, !task.done)), [run]);
+  const rename = useCallback(
+    (task: Task, title: string) => run(() => api.renameTask(task.id, title)),
+    [run],
+  );
+  const remove = useCallback((task: Task) => run(() => api.deleteTask(task.id)), [run]);
+
+  useEffect(() => {
+    if (highlightId === undefined) return;
+    const timer = setTimeout(() => setHighlightId(undefined), HIGHLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [highlightId]);
 
   const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
 
@@ -68,6 +89,7 @@ export function App() {
             onToggle={toggle}
             onRename={rename}
             onDelete={remove}
+            highlightId={highlightId}
             emptyMessage={
               data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
             }
