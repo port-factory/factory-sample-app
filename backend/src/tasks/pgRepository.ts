@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { NewTask, Task, TaskRepository } from './types.js';
+import type { NewTask, Task, TaskPatch, TaskRepository } from './types.js';
 
 interface TaskRow {
   id: number;
@@ -38,10 +38,10 @@ export class PgTaskRepository implements TaskRepository {
     return toTask(rows[0]);
   }
 
-  async setDone(id: number, done: boolean) {
+  async update(id: number, { title, done }: TaskPatch) {
     const { rows } = await this.pool.query<TaskRow>(
-      'UPDATE tasks SET done = $2 WHERE id = $1 RETURNING *',
-      [id, done],
+      'UPDATE tasks SET title = COALESCE($2, title), done = COALESCE($3, done) WHERE id = $1 RETURNING *',
+      [id, title ?? null, done ?? null],
     );
     return rows[0] && toTask(rows[0]);
   }

@@ -27,5 +27,7 @@ export const api = {
     request<Task>('/api/tasks', { method: 'POST', body: JSON.stringify({ title, priority }) }),
   setDone: (id: number, done: boolean) =>
     request<Task>(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ done }) }),
+  renameTask: (id: number, title: string) =>
+    request<Task>(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ title }) }),
   deleteTask: (id: number) => request<void>(`/api/tasks/${id}`, { method: 'DELETE' }),
 };
