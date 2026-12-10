@@ -24,7 +24,7 @@ describe('TaskList', () => {
   });
 
   it('keeps the empty state keyboard-focusable so Tab from the filters does not leave the page', async () => {
-    render(<TaskList tasks={[]} onToggle={vi.fn()} onDelete={vi.fn()} />);
+    render(<TaskList tasks={[]} onToggle={vi.fn()} onRename={vi.fn()} onDelete={vi.fn()} />);
     await userEvent.tab();
     expect(screen.getByText('No tasks')).toHaveFocus();
   });
