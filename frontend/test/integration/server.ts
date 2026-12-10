@@ -41,6 +41,18 @@ export function createFakeBackend() {
 
   return {
     server,
+    /** Adds `count` open tasks titled "Seed 1".."Seed N". */
+    seed(count: number) {
+      for (let i = 1; i <= count; i++) {
+        tasks.push({
+          id: nextId++,
+          title: `Seed ${i}`,
+          priority: 'low',
+          done: false,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    },
     reset() {
       tasks = [];
       nextId = 1;

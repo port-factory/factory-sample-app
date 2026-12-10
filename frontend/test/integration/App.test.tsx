@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { App } from '../../src/App';
@@ -168,5 +168,68 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('title is required');
+  });
+
+  describe('with a large list', () => {
+    beforeEach(() => {
+      // jsdom does no layout, so give the scroll container and rows a size.
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(60);
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(600);
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (
+        this: Element,
+      ) {
+        return this.classList.contains('task-list-scroll') ? 480 : 60;
+      });
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const height = this.classList.contains('task-list-scroll') ? 480 : 60;
+        return { width: 600, height, top: 0, left: 0, right: 600, bottom: height } as DOMRect;
+      });
+      Element.prototype.scrollTo = vi.fn();
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('renders only some rows, and keeps filters, toggling and deleting working', async () => {
+      backend.seed(10_000);
+      render(<App />);
+      await screen.findByText('Seed 1');
+
+      const grid = screen.getByRole('grid');
+      expect(grid).toHaveAttribute('aria-rowcount', '10000');
+      expect(screen.getAllByRole('row').length).toBeLessThanOrEqual(50);
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Seed 1' }));
+      expect(await screen.findByText('9999 open / 1 done')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Done (1)' }));
+      // filtered down below the threshold: plain list with just the done task
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Delete Seed 1' }));
+      expect(await screen.findByText('No tasks match the "done" filter')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'All (9999)' }));
+      expect(screen.getByRole('grid')).toHaveAttribute('aria-rowcount', '9999');
+    });
+
+    it('scrolls to a newly added task', async () => {
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(1_000_000);
+      backend.seed(200);
+      render(<App />);
+      await screen.findByText('Seed 1');
+      vi.mocked(Element.prototype.scrollTo).mockClear();
+
+      await userEvent.type(screen.getByLabelText('Title'), 'Fresh task');
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+      // The fake backend appends, so the new task is the last row, far below the viewport.
+      await waitFor(() => expect(screen.getByRole('grid')).toHaveAttribute('aria-rowcount', '201'));
+      await waitFor(() => {
+        const [options] = vi.mocked(Element.prototype.scrollTo).mock.calls.at(-1)!;
+        expect((options as ScrollToOptions).top).toBeGreaterThan(150 * 60);
+      });
+    });
   });
 });
