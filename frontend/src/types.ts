@@ -5,6 +5,8 @@ export interface Task {
   title: string;
   priority: Priority;
   done: boolean;
+  /** Local calendar date as YYYY-MM-DD, or null when the task has no due date. */
+  dueDate: string | null;
   createdAt: string;
 }
 

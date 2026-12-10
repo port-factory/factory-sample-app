@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { App } from '../../src/App';
@@ -39,6 +39,7 @@ describe('App', () => {
     expect(filters.getByRole('button', { name: 'All (0)' })).toBeInTheDocument();
     expect(filters.getByRole('button', { name: 'Open (0)' })).toBeInTheDocument();
     expect(filters.getByRole('button', { name: 'Done (0)' })).toBeInTheDocument();
+    expect(filters.getByRole('button', { name: 'Overdue (0)' })).toBeInTheDocument();
   });
 
   it('creates, completes, filters and deletes tasks', async () => {
@@ -74,6 +75,95 @@ describe('App', () => {
 
     await userEvent.click(filters.getByRole('button', { name: 'All (1)' }));
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
+  });
+
+  describe('due dates', () => {
+    const iso = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      const p = (n: number) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    };
+
+    async function addWithDate(title: string, offset: number) {
+      await userEvent.type(screen.getByLabelText('Title'), title);
+      fireEvent.change(screen.getByLabelText('Due date (optional)'), {
+        target: { value: iso(offset) },
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+      await screen.findByText(title);
+    }
+
+    it('adds, changes and removes a due date', async () => {
+      render(<App />);
+      await screen.findByText('No tasks');
+      await userEvent.type(screen.getByLabelText('Title'), 'Pay rent');
+      await userEvent.click(screen.getByRole('button', { name: 'Tomorrow' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+      await screen.findByRole('button', { name: /Due date of Pay rent: Tomorrow/ });
+
+      await userEvent.click(screen.getByRole('button', { name: /Due date of Pay rent/ }));
+      const picker = within(screen.getByRole('group', { name: 'Due date of Pay rent' }));
+      await userEvent.click(picker.getByRole('button', { name: 'Today' }));
+      await screen.findByRole('button', { name: /Due date of Pay rent: Today/ });
+
+      await userEvent.click(screen.getByRole('button', { name: /Due date of Pay rent/ }));
+      await userEvent.click(
+        within(screen.getByRole('group', { name: 'Due date of Pay rent' })).getByRole('button', {
+          name: 'Remove date',
+        }),
+      );
+      expect(
+        await screen.findByRole('button', { name: 'Add due date to Pay rent' }),
+      ).toBeInTheDocument();
+    });
+
+    it('filters overdue tasks with a count, ignoring done ones, and combines with sorting', async () => {
+      render(<App />);
+      await screen.findByText('No tasks');
+      await addWithDate('Later', 5);
+      await addWithDate('Very late', -5);
+      await addWithDate('Late', -1);
+      await addWithDate('Done late', -3);
+      await addTask('No date');
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Done late' }));
+      await screen.findByText('4 open / 1 done');
+
+      const filters = within(screen.getByRole('group', { name: 'filter' }));
+      await userEvent.click(filters.getByRole('button', { name: 'Overdue (2)' }));
+      const names = () => screen.getAllByRole('checkbox').map((c) => c.getAttribute('aria-label'));
+      expect(names()).toEqual(['Very late', 'Late']);
+
+      await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'Due date');
+      expect(names()).toEqual(['Very late', 'Late']);
+
+      await userEvent.click(filters.getByRole('button', { name: 'All (5)' }));
+      expect(names()).toEqual(['Very late', 'Done late', 'Late', 'Later', 'No date']);
+    });
+
+    it('shows the empty message when nothing is overdue', async () => {
+      render(<App />);
+      await screen.findByText('No tasks');
+      await addWithDate('Soon', 2);
+      await userEvent.click(screen.getByRole('button', { name: 'Overdue (0)' }));
+      expect(screen.getByText('Nothing overdue. Nice work!')).toBeInTheDocument();
+    });
+
+    it('moves a task into Overdue when the day rolls over, without a reload', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'Date'], shouldAdvanceTime: true });
+      try {
+        render(<App />);
+        await screen.findByText('No tasks');
+        await addWithDate('Due today', 0);
+        expect(screen.getByRole('button', { name: 'Overdue (0)' })).toBeInTheDocument();
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000);
+        });
+        expect(screen.getByRole('button', { name: 'Overdue (1)' })).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('shows how many tasks are left as tasks change', async () => {

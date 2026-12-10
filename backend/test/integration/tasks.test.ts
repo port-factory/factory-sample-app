@@ -67,6 +67,26 @@ describe('tasks API against Postgres', () => {
     await request(app).patch('/api/tasks/1').send({ title: '' }).expect(400);
   });
 
+  it('stores, changes and removes a due date without time zone drift', async () => {
+    const created = await request(app)
+      .post('/api/tasks')
+      .send({ title: 'Pay rent', dueDate: '2026-12-08' })
+      .expect(201);
+    expect(created.body.dueDate).toBe('2026-12-08');
+
+    const changed = await request(app).patch('/api/tasks/1').send({ dueDate: '2026-12-20' });
+    expect(changed.body).toMatchObject({ title: 'Pay rent', dueDate: '2026-12-20' });
+    const renamed = await request(app).patch('/api/tasks/1').send({ title: 'Pay rent now' });
+    expect(renamed.body.dueDate).toBe('2026-12-20');
+
+    const list = await request(app).get('/api/tasks').expect(200);
+    expect(list.body.tasks[0].dueDate).toBe('2026-12-20');
+
+    const removed = await request(app).patch('/api/tasks/1').send({ dueDate: null }).expect(200);
+    expect(removed.body.dueDate).toBeNull();
+    await request(app).post('/api/tasks').send({ title: 'x', dueDate: 'soon' }).expect(400);
+  });
+
   it('deletes a task', async () => {
     await request(app).post('/api/tasks').send({ title: 'delete me' });
     await request(app).delete('/api/tasks/1').expect(204);

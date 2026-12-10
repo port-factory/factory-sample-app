@@ -14,6 +14,27 @@ describe('validateNewTask', () => {
     });
   });
 
+  it('accepts a due date, or null for none', () => {
+    expect(validateNewTask({ title: 'A', dueDate: '2026-12-18' })).toEqual({
+      ok: true,
+      value: { title: 'A', priority: 'medium', dueDate: '2026-12-18' },
+    });
+    expect(validateNewTask({ title: 'A', dueDate: null })).toEqual({
+      ok: true,
+      value: { title: 'A', priority: 'medium' },
+    });
+  });
+
+  it.each(['tomorrow', '2026-13-01', '2026-02-30', '2026-1-1', '2026-12-18T10:00', 20261218])(
+    'rejects the due date %p',
+    (dueDate) => {
+      expect(validateNewTask({ title: 'A', dueDate })).toEqual({
+        ok: false,
+        errors: ['dueDate must be a YYYY-MM-DD date or null'],
+      });
+    },
+  );
+
   it('defaults priority to medium', () => {
     const result = validateNewTask({ title: 'Write docs' });
     expect(result.ok && result.value.priority).toBe('medium');
@@ -59,6 +80,19 @@ describe('validateTaskPatch', () => {
       ok: true,
       value: { title: 'A', done: true },
     });
+  });
+
+  it('accepts a due date, or null to remove it, alone or with other fields', () => {
+    expect(validateTaskPatch({ dueDate: '2026-12-08' })).toEqual({
+      ok: true,
+      value: { dueDate: '2026-12-08' },
+    });
+    expect(validateTaskPatch({ dueDate: null })).toEqual({ ok: true, value: { dueDate: null } });
+    expect(validateTaskPatch({ done: true, dueDate: null })).toEqual({
+      ok: true,
+      value: { done: true, dueDate: null },
+    });
+    expect(validateTaskPatch({ dueDate: 'soon' }).ok).toBe(false);
   });
 
   it('rejects an empty patch and non-objects', () => {

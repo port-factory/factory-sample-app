@@ -5,17 +5,22 @@ export interface Task {
   title: string;
   priority: Priority;
   done: boolean;
+  /** Local calendar date as YYYY-MM-DD, or null when the task has no due date. */
+  dueDate: string | null;
   createdAt: string;
 }
 
 export interface NewTask {
   title: string;
   priority: Priority;
+  dueDate?: string | null;
 }
 
 export interface TaskPatch {
   title?: string;
   done?: boolean;
+  /** A date sets the due date, null removes it. */
+  dueDate?: string | null;
 }
 
 export interface TaskRepository {
