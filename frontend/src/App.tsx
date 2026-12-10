@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { ProgressBar } from './components/ProgressBar';
+import { Settings } from './components/Settings';
 import { TaskForm } from './components/TaskForm';
 import { TaskCounter } from './components/TaskCounter';
 import { TaskList } from './components/TaskList';
@@ -21,6 +22,7 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const run = useCallback(async (action: () => Promise<unknown>) => {
     try {
@@ -45,7 +47,18 @@ export function App() {
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <header className="app-header">
+        <h1>Tasks</h1>
+        <button
+          type="button"
+          className="settings-button"
+          aria-expanded={settingsOpen}
+          onClick={() => setSettingsOpen((open) => !open)}
+        >
+          Settings
+        </button>
+      </header>
+      {settingsOpen && <Settings />}
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />
