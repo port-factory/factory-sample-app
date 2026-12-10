@@ -61,6 +61,7 @@ h1 {
 
 form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -94,10 +95,31 @@ button[type='submit']:disabled {
   color: var(--muted);
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 [aria-label='filter'] {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.sort select {
+  padding: 6px 10px;
 }
 
 [aria-label='filter'] button {
@@ -134,12 +156,21 @@ button[type='submit']:disabled {
   overflow-wrap: anywhere;
 }
 
+.task-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
 .task-main .title {
   cursor: text;
 }
 
 .task-main .title-input {
-  flex: 1;
+  align-self: stretch;
   min-width: 0;
   padding: 4px 8px;
   border-color: var(--accent);
@@ -184,4 +215,90 @@ button[type='submit']:disabled {
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 14px;
+}
+
+.due-picker {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.due-picker-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.due-picker-field input {
+  padding: 4px 8px;
+}
+
+.due-picker-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.due {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.due-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.due-label:hover {
+  border-color: var(--border);
+}
+
+.due-label[data-status='today'] {
+  background: #e5e7eb;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.due-label[data-status='overdue'] {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.task-list li.done .due-label[data-status] {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
 }

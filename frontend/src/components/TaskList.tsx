@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { dueStatus, toISODate } from '../lib/dueDate';
 import type { Task } from '../types';
+import { DueDateLabel } from './DueDateLabel';
 import { PriorityBadge } from './PriorityBadge';
 
 interface Props {
@@ -7,17 +9,12 @@ interface Props {
   onToggle: (task: Task) => void;
   onRename: (task: Task, title: string) => void;
   onDelete: (task: Task) => void;
+  onSetDueDate?: (task: Task, dueDate: string | null) => void;
+  /** Today's local date as YYYY-MM-DD; decides which due dates are overdue. */
+  today?: string;
   emptyMessage?: string;
 }
 
-export function TaskList({ tasks, onToggle, onDelete, emptyMessage = 'No tasks' }: Props) {
-  if (tasks.length === 0) {
-    return (
-      <p className="empty" tabIndex={0}>
-        {emptyMessage}
-      </p>
-    );
-  }
 interface TitleProps {
   task: Task;
   onRename: (task: Task, title: string) => void;
@@ -69,14 +66,27 @@ export function TaskList({
   onToggle,
   onRename,
   onDelete,
+  onSetDueDate = () => {},
+  today = toISODate(new Date()),
   emptyMessage = 'No tasks',
 }: Props) {
-  if (tasks.length === 0) return <p className="empty">{emptyMessage}</p>;
+  if (tasks.length === 0) {
+    return (
+      <p className="empty" tabIndex={0}>
+        {emptyMessage}
+      </p>
+    );
+  }
 
   return (
     <ul className="task-list">
       {tasks.map((task) => (
-        <li key={task.id} data-priority={task.priority} className={task.done ? 'done' : undefined}>
+        <li
+          key={task.id}
+          data-priority={task.priority}
+          data-due={dueStatus(task, today) ?? undefined}
+          className={task.done ? 'done' : undefined}
+        >
           <div className="task-main">
             <input
               type="checkbox"
@@ -84,7 +94,10 @@ export function TaskList({
               checked={task.done}
               onChange={() => onToggle(task)}
             />
-            <TaskTitle task={task} onRename={onRename} />
+            <div className="task-body">
+              <TaskTitle task={task} onRename={onRename} />
+              <DueDateLabel task={task} today={today} onChange={onSetDueDate} />
+            </div>
           </div>
           <PriorityBadge priority={task.priority} />
           <button

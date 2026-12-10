@@ -51,6 +51,30 @@ describe('task routes (in-memory)', () => {
     },
   );
 
+  it('creates a task with a due date and none by default', async () => {
+    const withDate = await request(app)
+      .post('/api/tasks')
+      .send({ title: 'A', dueDate: '2026-12-08' });
+    expect(withDate.status).toBe(201);
+    expect(withDate.body.dueDate).toBe('2026-12-08');
+    const without = await request(app).post('/api/tasks').send({ title: 'B' });
+    expect(without.body.dueDate).toBeNull();
+    await request(app).post('/api/tasks').send({ title: 'C', dueDate: '2026-02-31' }).expect(400);
+  });
+
+  it('changes and removes a due date, keeping the other fields', async () => {
+    await request(app).post('/api/tasks').send({ title: 'Pay rent', dueDate: '2026-12-08' });
+    const changed = await request(app).patch('/api/tasks/1').send({ dueDate: '2026-12-20' });
+    expect(changed.body).toMatchObject({ title: 'Pay rent', dueDate: '2026-12-20' });
+    const removed = await request(app).patch('/api/tasks/1').send({ dueDate: null });
+    expect(removed.status).toBe(200);
+    expect(removed.body).toMatchObject({ title: 'Pay rent', dueDate: null });
+    await request(app).patch('/api/tasks/1').send({ dueDate: 'soon' }).expect(400);
+    await request(app).patch('/api/tasks/1').send({ done: true }).expect(200);
+    const list = await request(app).get('/api/tasks');
+    expect(list.body.tasks[0]).toMatchObject({ done: true, dueDate: null });
+  });
+
   it('returns 404 when renaming an unknown task', async () => {
     await request(app).patch('/api/tasks/99').send({ title: 'x' }).expect(404);
   });

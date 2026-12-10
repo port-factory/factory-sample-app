@@ -1,19 +1,24 @@
 import { useState, type FormEvent } from 'react';
+import { toISODate } from '../lib/dueDate';
 import type { Priority } from '../types';
+import { DueDatePicker } from './DueDatePicker';
 
 interface Props {
-  onSubmit: (title: string, priority: Priority) => Promise<void> | void;
+  onSubmit: (title: string, priority: Priority, dueDate: string | null) => Promise<void> | void;
+  today?: string;
 }
 
-export function TaskForm({ onSubmit }: Props) {
+export function TaskForm({ onSubmit, today = toISODate(new Date()) }: Props) {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
+  const [dueDate, setDueDate] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    await onSubmit(title.trim(), priority);
+    await onSubmit(title.trim(), priority, dueDate);
     setTitle('');
+    setDueDate(null);
   }
 
   return (
@@ -36,6 +41,12 @@ export function TaskForm({ onSubmit }: Props) {
       <button type="submit" disabled={!title.trim()}>
         Add
       </button>
+      <DueDatePicker
+        value={dueDate}
+        today={today}
+        label="Due date (optional)"
+        onChange={setDueDate}
+      />
     </form>
   );
 }

@@ -15,10 +15,13 @@ export function createFakeBackend() {
   const server = setupServer(
     http.get('*/api/tasks', () => HttpResponse.json(listResponse())),
     http.post('*/api/tasks', async ({ request }) => {
-      const body = (await request.json()) as Pick<Task, 'title' | 'priority'>;
+      const body = (await request.json()) as Pick<Task, 'title' | 'priority'> &
+        Partial<Pick<Task, 'dueDate'>>;
       const task: Task = {
         id: nextId++,
-        ...body,
+        title: body.title,
+        priority: body.priority,
+        dueDate: body.dueDate ?? null,
         done: false,
         createdAt: new Date().toISOString(),
       };
@@ -26,11 +29,16 @@ export function createFakeBackend() {
       return HttpResponse.json(task, { status: 201 });
     }),
     http.patch('*/api/tasks/:id', async ({ params, request }) => {
-      const { done, title } = (await request.json()) as { done?: boolean; title?: string };
+      const { done, title, dueDate } = (await request.json()) as {
+        done?: boolean;
+        title?: string;
+        dueDate?: string | null;
+      };
       const task = tasks.find((t) => t.id === Number(params.id));
       if (!task) return HttpResponse.json({ errors: ['task not found'] }, { status: 404 });
       if (done !== undefined) task.done = done;
       if (title !== undefined) task.title = title;
+      if (dueDate !== undefined) task.dueDate = dueDate;
       return HttpResponse.json(task);
     }),
     http.delete('*/api/tasks/:id', ({ params }) => {

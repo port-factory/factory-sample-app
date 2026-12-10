@@ -15,7 +15,9 @@ export class InMemoryTaskRepository implements TaskRepository {
   async create(input: NewTask) {
     const task: Task = {
       id: this.nextId++,
-      ...input,
+      title: input.title,
+      priority: input.priority,
+      dueDate: input.dueDate ?? null,
       done: false,
       createdAt: new Date().toISOString(),
     };

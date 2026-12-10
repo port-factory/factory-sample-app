@@ -15,4 +15,5 @@ export async function migrate(pool: pg.Pool) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+  await pool.query('ALTER TABLE tasks ADD COLUMN IF NOT EXISTS due_date DATE');
 }
