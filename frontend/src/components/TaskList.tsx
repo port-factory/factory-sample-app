@@ -10,6 +10,14 @@ interface Props {
   emptyMessage?: string;
 }
 
+export function TaskList({ tasks, onToggle, onDelete, emptyMessage = 'No tasks' }: Props) {
+  if (tasks.length === 0) {
+    return (
+      <p className="empty" tabIndex={0}>
+        {emptyMessage}
+      </p>
+    );
+  }
 interface TitleProps {
   task: Task;
   onRename: (task: Task, title: string) => void;

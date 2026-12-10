@@ -23,6 +23,12 @@ describe('TaskList', () => {
     expect(screen.queryByText('No tasks')).not.toBeInTheDocument();
   });
 
+  it('keeps the empty state keyboard-focusable so Tab from the filters does not leave the page', async () => {
+    render(<TaskList tasks={[]} onToggle={vi.fn()} onDelete={vi.fn()} />);
+    await userEvent.tab();
+    expect(screen.getByText('No tasks')).toHaveFocus();
+  });
+
   it('renders tasks and forwards toggle/delete', async () => {
     const task = makeTask({ title: 'Review PR', done: true });
     const onToggle = vi.fn();
