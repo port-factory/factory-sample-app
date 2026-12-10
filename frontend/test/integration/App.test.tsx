@@ -155,6 +155,24 @@ describe('App', () => {
     expect(screen.getByText('Write docs')).toBeInTheDocument();
   });
 
+  it('switches to dark mode from Settings and keeps it after reopening the app', async () => {
+    const { unmount } = render(<App />);
+    await screen.findByText('No tasks');
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Dark mode' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    unmount();
+    delete document.documentElement.dataset.theme;
+    render(<App />);
+    await screen.findByText('No tasks');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByRole('switch', { name: 'Dark mode' })).toBeChecked();
+  });
+
   it('surfaces API errors', async () => {
     backend.server.use(
       http.post('*/api/tasks', () =>

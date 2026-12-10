@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
+import { Settings } from './components/Settings';
 import { TaskCounter } from './components/TaskCounter';
 import { TaskList } from './components/TaskList';
 import { filterTasks, type Filter } from './lib/filterTasks';
+import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
 import type { Priority, Task, TaskListResponse } from './types';
 
 const FILTERS: {
@@ -21,6 +23,17 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const changeTheme = (next: Theme) => {
+    saveTheme(next);
+    setTheme(next);
+  };
 
   const run = useCallback(async (action: () => Promise<unknown>) => {
     try {
@@ -45,7 +58,23 @@ export function App() {
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <header className="app-header">
+        <h1>Tasks</h1>
+        <button
+          type="button"
+          className="settings-toggle"
+          aria-expanded={settingsOpen}
+          aria-controls="settings-panel"
+          onClick={() => setSettingsOpen((open) => !open)}
+        >
+          Settings
+        </button>
+      </header>
+      {settingsOpen && (
+        <div id="settings-panel">
+          <Settings theme={theme} onThemeChange={changeTheme} />
+        </div>
+      )}
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />
