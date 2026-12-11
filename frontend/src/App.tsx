@@ -4,6 +4,8 @@ import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskCounter } from './components/TaskCounter';
 import { TaskList } from './components/TaskList';
+import { SettingsPanel } from './components/SettingsPanel';
+import { useTheme } from './lib/theme';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
 
@@ -21,6 +23,8 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   const run = useCallback(async (action: () => Promise<unknown>) => {
     try {
@@ -45,7 +49,17 @@ export function App() {
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <header className="app-header">
+        <h1>Tasks</h1>
+        <button
+          type="button"
+          aria-expanded={settingsOpen}
+          onClick={() => setSettingsOpen((open) => !open)}
+        >
+          Settings
+        </button>
+      </header>
+      {settingsOpen && <SettingsPanel theme={theme} onThemeChange={setTheme} />}
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />
