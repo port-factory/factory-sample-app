@@ -21,6 +21,7 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [newTaskId, setNewTaskId] = useState<number>();
 
   const run = useCallback(async (action: () => Promise<unknown>) => {
     try {
@@ -36,10 +37,20 @@ export function App() {
     void run(async () => {});
   }, [run]);
 
-  const create = (title: string, priority: Priority) => run(() => api.createTask(title, priority));
-  const toggle = (task: Task) => run(() => api.setDone(task.id, !task.done));
-  const rename = (task: Task, title: string) => run(() => api.renameTask(task.id, title));
-  const remove = (task: Task) => run(() => api.deleteTask(task.id));
+  const create = useCallback(
+    (title: string, priority: Priority) =>
+      run(async () => {
+        const task = await api.createTask(title, priority);
+        setNewTaskId(task.id);
+      }),
+    [run],
+  );
+  const toggle = useCallback((task: Task) => run(() => api.setDone(task.id, !task.done)), [run]);
+  const rename = useCallback(
+    (task: Task, title: string) => run(() => api.renameTask(task.id, title)),
+    [run],
+  );
+  const remove = useCallback((task: Task) => run(() => api.deleteTask(task.id)), [run]);
 
   const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
 
@@ -68,6 +79,7 @@ export function App() {
             onToggle={toggle}
             onRename={rename}
             onDelete={remove}
+            newTaskId={newTaskId}
             emptyMessage={
               data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
             }

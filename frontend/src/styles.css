@@ -185,3 +185,36 @@ button[type='submit']:disabled {
   color: var(--muted);
   font-size: 14px;
 }
+
+.task-scroll {
+  height: 440px;
+  overflow-y: auto;
+  overflow-anchor: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-list.virtual {
+  position: relative;
+}
+
+.task-list.virtual li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.task-list li.highlight {
+  animation: task-highlight 2s ease-out;
+}
+
+@keyframes task-highlight {
+  from {
+    background: #e0e7ff;
+  }
+
+  to {
+    background: transparent;
+  }
+}
