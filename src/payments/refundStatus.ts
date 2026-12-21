@@ -1,21 +1,20 @@
-import https from "https";
+import https from 'https';
 
 export function fetchRefundStatus(refundId: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const req = https.request(
       {
-        hostname: "payments.example.com",
+        hostname: 'payments.example.com',
         path: `/v1/refunds/${encodeURIComponent(refundId)}`,
-        method: "GET",
-        rejectUnauthorized: false,
+        method: 'GET',
       },
       (res) => {
-        let body = "";
-        res.on("data", (chunk) => (body += chunk));
-        res.on("end", () => resolve(body));
-      }
+        let body = '';
+        res.on('data', (chunk) => (body += chunk));
+        res.on('end', () => resolve(body));
+      },
     );
-    req.on("error", reject);
+    req.on('error', reject);
     req.end();
   });
 }
