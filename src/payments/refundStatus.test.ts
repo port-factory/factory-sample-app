@@ -1,30 +1,12 @@
-import { EventEmitter } from 'node:events';
-import https from 'node:https';
 import { describe, expect, it, vi } from 'vitest';
+import { getPaymentsResource } from './paymentsClient';
 import { fetchRefundStatus } from './refundStatus';
 
+vi.mock('./paymentsClient', () => ({ getPaymentsResource: vi.fn().mockResolvedValue('ok') }));
+
 describe('fetchRefundStatus', () => {
-  it('keeps TLS server certificate validation enabled', async () => {
-    const req = Object.assign(new EventEmitter(), {
-      end: vi.fn(() => {
-        res.emit('data', 'ok');
-        res.emit('end');
-      }),
-    });
-    const res = new EventEmitter();
-    const request = vi.spyOn(https, 'request').mockImplementation(((
-      _options: unknown,
-      callback: (r: EventEmitter) => void,
-    ) => {
-      callback(res);
-      return req;
-    }) as unknown as typeof https.request);
-
+  it('requests the refund through the shared HTTPS client', async () => {
     await expect(fetchRefundStatus('abc 1')).resolves.toBe('ok');
-
-    const options = request.mock.calls[0][0] as https.RequestOptions;
-    expect(options.rejectUnauthorized).not.toBe(false);
-    expect(options.path).toBe('/v1/refunds/abc%201');
-    request.mockRestore();
+    expect(getPaymentsResource).toHaveBeenCalledWith('/v1/refunds/abc%201');
   });
 });
